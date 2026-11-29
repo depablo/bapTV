@@ -51,6 +51,8 @@ class MainActivity : Activity() {
     private lateinit var debugOverlay: TextView
 
     private val handler = Handler(Looper.getMainLooper())
+    /** When BACK last showed the "press again to exit" hint (wall clock, ms). */
+    private var lastBackAt = 0L
     private val io = BackgroundWorker("player-io")
     /** Channel AIT learning (records a few seconds) – a separate thread so it does not block channel loading. */
     private val learnExecutor = BackgroundWorker("player-learn")
@@ -2748,6 +2750,12 @@ class MainActivity : Activity() {
                     banner.visibility == View.VISIBLE -> { handler.removeCallbacks(hideBanner); hideBanner.run(); return true }
                     playingRecording != null -> { recordingAction("live", null); return true }
                 }
+                // Nothing left to close: BACK exits only when pressed a second time, so a stray press does not close the app.
+                if (event.repeatCount > 0) return true
+                if (System.currentTimeMillis() - lastBackAt < EXIT_CONFIRM_MS) return super.onKeyDown(keyCode, event)
+                lastBackAt = System.currentTimeMillis()
+                showStatusFor(getString(R.string.exit_confirm), EXIT_CONFIRM_MS)
+                return true
             }
         }
         return super.onKeyDown(keyCode, event)
@@ -2989,6 +2997,8 @@ class MainActivity : Activity() {
         private const val LOW_VOLUME_REPEAT_MS = 60 * 60_000L
         private const val SIGNAL_REFRESH_MS = 1000L
         private const val DIGIT_TIMEOUT_MS = 1500L
+        /** Window in which a second BACK press at the top level really exits the app. */
+        private const val EXIT_CONFIRM_MS = 2500L
 
         private const val PROBE_TIMEOUT_MS = 8000L
         private const val UNKNOWN_GRACE_MS = 1500L

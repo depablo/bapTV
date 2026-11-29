@@ -131,6 +131,7 @@
     <string name="sagemcom_silent_hint">No sound? The broadcaster marks this channel\'s audio as incomplete and this set-top box\'s tuner does not play it. Watch the channel over the internet (internet channels or the operator\'s app).</string>
     <string name="identify_done">Channels identified: %1$d/%2$d</string>
     <string name="identify_cancelled">Identification stopped</string>
+    <string name="exit_confirm">Press BACK again to exit</string>
     <string name="identify_no_permission">Identification needs permission to read storage – accept the request and try again</string>
     <string name="manage_title">Manage channels</string>
     <string name="manage_hint">OK – channel options (move, rename, hide) · right arrow – hide/show · BACK – save and exit</string>
