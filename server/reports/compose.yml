@@ -12,6 +12,11 @@ services:
       RATE_PER_IP_HOUR: ${RATE_PER_IP_HOUR:-5}
       MAX_ISSUES_PER_DAY: ${MAX_ISSUES_PER_DAY:-30}
       RETENTION_DAYS: ${RETENTION_DAYS:-180}
+      FOLLOWUP_DAYS: ${FOLLOWUP_DAYS:-30}
+      MAX_FOLLOWUPS_PER_REPORT: ${MAX_FOLLOWUPS_PER_REPORT:-5}
+      FOLLOWUP_RATE_PER_IP_HOUR: ${FOLLOWUP_RATE_PER_IP_HOUR:-10}
+      # Optional ntfy topic URL for follow-up notifications.
+      NOTIFY_URL: ${NOTIFY_URL:-}
     secrets:
       - github_token
       - admin_password
