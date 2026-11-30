@@ -25,7 +25,8 @@ object ReportSender {
 
     enum class Reason(val wire: String) { USER("user"), SCAN_FAILED("scan_failed"), NO_TUNER("no_tuner"), CRASH("crash") }
 
-    class Result(val id: String, val issueNumber: Int?, val issueUrl: String?)
+    /** [formUrl]: the follow-up form (email and notes, no login) – shown instead of the issue when present. */
+    class Result(val id: String, val issueNumber: Int?, val issueUrl: String?, val formUrl: String?)
 
     /**
      * Asks whether to send a report and sends it. [automatic] prompts (after an error) are throttled
@@ -60,10 +61,15 @@ object ReportSender {
                 if (activity.isFinishing || activity.isDestroyed) return@post
                 outcome.onSuccess { result ->
                     DebugLog.log(TAG, "report sent: ${result.id}, issue ${result.issueNumber ?: "-"}")
-                    val link = result.issueUrl
-                    if (link != null) {
+                    val form = result.formUrl
+                    val issue = result.issueUrl
+                    if (form != null) {
+                        val text = result.issueNumber?.let { activity.getString(R.string.report_sent_form_issue, it) }
+                            ?: activity.getString(R.string.report_sent_form)
+                        TvDialog.qr(activity, activity.getString(R.string.report_sent_title), text, form, onClose)
+                    } else if (issue != null) {
                         TvDialog.qr(activity, activity.getString(R.string.report_sent_title),
-                            activity.getString(R.string.report_sent_issue, result.issueNumber ?: 0), link, onClose)
+                            activity.getString(R.string.report_sent_issue, result.issueNumber ?: 0), issue, onClose)
                     } else {
                         TvDialog.message(activity, activity.getString(R.string.report_sent_title),
                             activity.getString(R.string.report_sent_id, result.id), onClose)
@@ -115,10 +121,17 @@ object ReportSender {
                 id = json?.optString("id").orEmpty(),
                 issueNumber = issue?.optInt("number")?.takeIf { it > 0 },
                 issueUrl = issue?.optString("url")?.takeIf { it.startsWith("https://") },
+                formUrl = formUrl(json?.optString("form")),
             )
         } finally {
             connection.disconnect()
         }
+    }
+
+    /** The server answers with a path (`/r/<id>?k=<key>`); only a path on the report server itself is accepted. */
+    internal fun formUrl(path: String?, base: String = BuildConfig.REPORTS_URL): String? {
+        if (path.isNullOrEmpty() || !path.startsWith("/r/")) return null
+        return runCatching { URL(URL(base), path).toString() }.getOrNull()?.takeIf { it.startsWith("https://") }
     }
 
     /** Called from the uncaught exception handler: remembers the crash so the next start can offer a report. */

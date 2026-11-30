@@ -276,6 +276,8 @@
     <string name="report_sending">Sending the report…</string>
     <string name="report_sent_title">Report sent</string>
     <string name="report_sent_issue">Thank you! Issue #%1$d – scan the code with your phone to follow it or add details.</string>
+    <string name="report_sent_form_issue">Thank you! Issue #%1$d. Scan the code with your phone to describe the problem and leave your email address – no account or login needed.</string>
+    <string name="report_sent_form">Thank you! Scan the code with your phone to describe the problem and leave your email address – no account or login needed.</string>
     <string name="report_sent_id">Thank you! Report ID: %1$s</string>
     <string name="report_failed_title">Report not sent</string>
     <string name="report_failed">Could not send the report: %1$s. Check the network connection, save the report to a file in Diagnostics, or write to bap@bonsaponsi.com.</string>

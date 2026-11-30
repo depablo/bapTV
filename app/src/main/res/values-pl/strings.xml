@@ -281,6 +281,8 @@
     <string name="report_sending">Wysyłanie raportu…</string>
     <string name="report_sent_title">Raport wysłany</string>
     <string name="report_sent_issue">Dziękujemy! Zgłoszenie #%1$d – zeskanuj kod telefonem, żeby je śledzić albo dopisać szczegóły.</string>
+    <string name="report_sent_form_issue">Dziękujemy! Zgłoszenie #%1$d. Zeskanuj kod telefonem, żeby opisać problem i zostawić adres e-mail – bez konta i logowania.</string>
+    <string name="report_sent_form">Dziękujemy! Zeskanuj kod telefonem, żeby opisać problem i zostawić adres e-mail – bez konta i logowania.</string>
     <string name="report_sent_id">Dziękujemy! Numer raportu: %1$s</string>
     <string name="report_failed_title">Raport nie został wysłany</string>
     <string name="report_failed">Nie udało się wysłać raportu: %1$s. Sprawdź połączenie z siecią, zapisz raport do pliku w Diagnostyce albo napisz na bap@bonsaponsi.com.</string>
