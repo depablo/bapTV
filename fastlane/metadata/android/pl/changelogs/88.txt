@@ -1,0 +1,1 @@
+Po wysłaniu raportu kod QR otwiera krótki formularz: opisz problem i zostaw adres e-mail, bez konta na GitHubie. BACK na ekranie głównym zamyka aplikację dopiero po drugim naciśnięciu.

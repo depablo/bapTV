@@ -1,0 +1,1 @@
+After sending a report, the QR code opens a short form: describe the problem and leave your email address, no GitHub account needed. BACK on the main screen closes the app only when pressed twice.
