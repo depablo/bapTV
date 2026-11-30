@@ -324,7 +324,9 @@ def admin_page(reports: list) -> str:
             f'<tr><td>{esc(when)}</td><td><a href="/admin/reports/{esc(r["id"])}.txt">{esc(r["id"])}</a></td>'
             f'<td>{esc(s.get("reason", ""))}</td><td>{esc(device)}</td><td>{esc(s.get("appVersion", ""))}</td>'
             f'<td>{esc(s.get("android", ""))}</td><td>{esc(s.get("error", ""))}</td><td>{issue_link}</td>'
-            f'<td>{esc(", ".join(r.get("contacts", [])))}{" (" + esc(r["followups"]) + ")" if r.get("followups") else ""}</td></tr>')
+            # email_off: Cloudflare's marker to leave the addresses alone (second line of defence after no-transform).
+            f'<td><!--email_off-->{esc(", ".join(r.get("contacts", [])))}<!--/email_off-->'
+            f'{" (" + esc(r["followups"]) + ")" if r.get("followups") else ""}</td></tr>')
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>bapTV reports</title><style>body{font-family:sans-serif;margin:16px}table{border-collapse:collapse;width:100%}'
@@ -485,7 +487,7 @@ class App:
             + f'<form method="post" action="/r/{esc(report_id)}">'
             f'<input type="hidden" name="k" value="{esc(key)}">'
             f'<label for="email">{esc(t["email"])}</label>'
-            f'<input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="{esc(email)}">'
+            f'<!--email_off--><input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="{esc(email)}"><!--/email_off-->'
             f'<p class="hint">{esc(t["email_hint"])}</p>'
             f'<label for="notes">{esc(t["notes"])}</label>'
             f'<textarea id="notes" name="notes" maxlength="{MAX_NOTES}">{esc(notes)}</textarea>'
@@ -570,7 +572,9 @@ def make_handler(app: App):
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            # no-transform: a CDN in front (Cloudflare) must not rewrite pages – its email obfuscation
+            # needs a script that our CSP blocks, so admin and form pages would show "[email protected]".
+            self.send_header("Cache-Control", "no-store, no-transform")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -581,7 +585,9 @@ def make_handler(app: App):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            # no-transform: a CDN in front (Cloudflare) must not rewrite pages – its email obfuscation
+            # needs a script that our CSP blocks, so admin and form pages would show "[email protected]".
+            self.send_header("Cache-Control", "no-store, no-transform")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")

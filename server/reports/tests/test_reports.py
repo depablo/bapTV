@@ -222,7 +222,7 @@ class FollowupTest(unittest.TestCase):
         self.assertIn("left an email address", comment)
         listed = self.app.store.list()[0]
         self.assertEqual(["jan@example.com"], listed["contacts"])
-        self.assertIn("jan@example.com", reports.admin_page([listed]))
+        self.assertIn("<!--email_off-->jan@example.com<!--/email_off-->", reports.admin_page([listed]))
         self.assertIn("email: jan@example.com", reports.report_text(self.id, stored))
         self.assertNotIn("formKey", reports.admin_page([listed]))
 
