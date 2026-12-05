@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
 
@@ -117,16 +118,39 @@ object Dtv {
         // A device can have several of its own TUNER inputs, for example a CAM module's channel list next to the
         // terrestrial tuner (Sony BRAVIA: the CAM list came first and had no channels). A hardware input (HW id)
         // beats a system app's input (Google Play Movies on Sagemcom DCTIW362 also counts as a device input and
-        // has one channel, which tied with the real tuner and won by list order). Then the input with channels,
-        // then a terrestrial one; on a tie the list order stays.
-        if (devices.size > 1) devices.maxByOrNull { tunerScore(context, it) }?.let { return it }
+        // has one channel, which tied with the real tuner and won by list order). Then the input with broadcast
+        // channels (Play Movies' only channel is TYPE_OTHER: on Canal+ Box, with no HW id, it tied with Skyworth's
+        // 66 DVB-T channels), then a terrestrial one; on a tie the input with more broadcast channels, then the
+        // list order.
+        if (devices.size > 1) {
+            return devices.map { it to countBroadcastChannels(context, it.id) }
+                .maxWithOrNull(compareBy<Pair<TvInputInfo, Int>> { (input, channels) -> tunerScore(input, channels) }.thenBy { it.second })
+                ?.first
+        }
         return devices.firstOrNull() ?: tuners.firstOrNull()
     }
 
-    private fun tunerScore(context: Context, input: TvInputInfo): Int =
+    private fun tunerScore(input: TvInputInfo, broadcastChannels: Int): Int =
         (if (isHardwareInput(input)) 4 else 0) +
-            (if (DeviceCapabilities.countChannels(context, input.id) > 0) 2 else 0) +
+            (if (broadcastChannels > 0) 2 else 0) +
             (if (input.serviceInfo.name.contains("Terr")) 1 else 0)
+
+    /**
+     * The input's channels that are broadcast services: not TYPE_OTHER (an app's own stream, like Play Movies'
+     * "Filmy Play") nor TYPE_PREVIEW (launcher rows). Counted here rather than filtered with a selection, which
+     * TvProvider may restrict for other apps' rows.
+     */
+    private fun countBroadcastChannels(context: Context, inputId: String): Int = runCatching {
+        context.contentResolver.query(TvContract.buildChannelsUriForInput(inputId), arrayOf(TvContract.Channels.COLUMN_TYPE), null, null, null)
+            ?.use { cursor ->
+                var count = 0
+                while (cursor.moveToNext()) {
+                    val type = cursor.getString(0)
+                    if (type != TvContract.Channels.TYPE_OTHER && type != TvContract.Channels.TYPE_PREVIEW) count++
+                }
+                count
+            } ?: 0
+    }.getOrDefault(0)
 
     /**
      * The input belongs to the device: the system builds a hardware input's id as "<service>/HW<device id>", and
