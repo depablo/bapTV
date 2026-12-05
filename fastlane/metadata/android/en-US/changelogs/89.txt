@@ -1,0 +1,1 @@
+Set-top boxes with several TV inputs: bapTV now picks the input that has TV channels instead of a movie app's input.

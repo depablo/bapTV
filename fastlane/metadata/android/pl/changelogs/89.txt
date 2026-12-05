@@ -1,0 +1,1 @@
+Dekodery z kilkoma wejściami TV: bapTV wybiera teraz wejście z kanałami telewizyjnymi zamiast wejścia aplikacji z filmami.
