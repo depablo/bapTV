@@ -701,6 +701,9 @@ class MainActivity : Activity() {
             getString(R.string.menu_phone_remote), getString(android.R.string.ok), focusCancel = !empty) { showPhoneRemote() }
     }
 
+    /** ▲▼ change channels instead of opening the programme info (Menu → Settings → ▲▼ arrows). */
+    private fun arrowsZap() = prefs.getBoolean(PREF_ARROWS_ZAP, false)
+
     /** Index of the adjacent channel; with no channel selected (−1) always the first, not the last in the list. */
     private fun stepFrom(step: Int) = if (currentIndex < 0) 0 else currentIndex + step
 
@@ -1320,7 +1323,7 @@ class MainActivity : Activity() {
         infoOptions.visibility = if (infoLevel == 3) View.VISIBLE else View.GONE
         infoDiag.visibility = if (infoLevel == 4) View.VISIBLE else View.GONE
         infoHint.setText(when (infoLevel) {
-            1 -> if (timeshift.active) R.string.info_hint_ts else R.string.info_hint_1
+            1 -> if (timeshift.active) R.string.info_hint_ts else if (arrowsZap()) R.string.info_hint_1_zap else R.string.info_hint_1
             2 -> R.string.info_hint_2; 3 -> R.string.info_hint_3; else -> R.string.info_hint_4
         })
         timeshift.render()
@@ -1636,6 +1639,11 @@ class MainActivity : Activity() {
             }.takeIf { UpdateChecker.supported(this) },
             MenuPanel.Entry(getString(R.string.menu_language_label), AppLanguage.label(this, AppLanguage.get(this))) {
                 chooseLanguage(menu::returned)
+            },
+            MenuPanel.Entry(getString(R.string.menu_arrows),
+                getString(if (arrowsZap()) R.string.menu_arrows_value_zap else R.string.menu_arrows_value_info), stay) {
+                prefs.edit().putBoolean(PREF_ARROWS_ZAP, !arrowsZap()).apply()
+                DebugLog.log("Player", "arrows ▲▼: ${if (arrowsZap()) "change channels" else "programme info"}")
             },
             // HbbTV requires stream analysis (dtvinput tuner); where it is unavailable, the entry says so explicitly.
             if (caps.hbbtv) MenuPanel.Entry(getString(R.string.menu_hbbtv), onOff(hbbStore.enabled), stay) {
@@ -2696,6 +2704,14 @@ class MainActivity : Activity() {
             return true
         }
         if (playingRecording == null && onTimeshiftKey(keyCode, event, panelVisible)) return true
+        // Arrows set to change channels (for remotes without P+/P−): ▲▼ step through channels while at most the
+        // now/next banner is open. The programme details (▶, level 2 and up) keep ▲▼ for their levels; a live pause
+        // and a playing recording keep the arrows as they are.
+        if ((keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) && arrowsZap() &&
+            !panelVisible && infoLevel <= 1 && !timeshift.active && playingRecording == null) {
+            tuneTo(stepFrom(if (keyCode == KeyEvent.KEYCODE_DPAD_UP) +1 else -1))
+            return true
+        }
         when (keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> { tuneTo(stepFrom(+1)); return true }
             KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> { tuneTo(stepFrom(-1)); return true }
@@ -2718,9 +2734,16 @@ class MainActivity : Activity() {
                 }
                 return true
             }
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (panelVisible) { if (!stepFilter(-1)) hideChannelList(); return true }
+            // With the arrows changing channels, ◀ ▶ take over ▲▼'s info levels below the audio/subtitle buttons.
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (panelVisible) { if (!stepFilter(-1)) hideChannelList(); return true } else if (arrowsZap() && infoLevel in 1..2) {
+                if (infoLevel == 2) showInfo(1) else { handler.removeCallbacks(hideBanner); hideBanner.run() }
+                return true
+            }
             // At level 3 left/right arrows move focus between the "Audio" and "Subtitles" buttons.
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (panelVisible) { stepFilter(+1); return true } else if (infoLevel != 3) { if (infoLevel == 0) showInfo(1); return true }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (panelVisible) { stepFilter(+1); return true } else if (infoLevel != 3) {
+                if (infoLevel == 0) showInfo(1) else if (arrowsZap() && infoLevel < 3) showInfo(infoLevel + 1)
+                return true
+            }
             KeyEvent.KEYCODE_INFO -> if (!panelVisible) { showInfo(4); return true }
             // Some remotes have no MENU key: the menu is on REC (the guide key opens the TV guide).
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_MEDIA_RECORD -> { hideChannelList(); showMenu(); return true }
@@ -2949,6 +2972,7 @@ class MainActivity : Activity() {
         private const val TIP_DELAY_MS = 8000L
         private const val REQUEST_PERMISSION = 1
         private const val PREF_LAST_CHANNEL = "last_channel_id"
+        private const val PREF_ARROWS_ZAP = "arrows_zap"
         private const val PREF_AUDIO_LANG = "audio_lang"
         private const val PLAY_HINTS_DELAY_MS = 2000L
         private const val PREF_SUBTITLE_LANG = "subtitle_lang"

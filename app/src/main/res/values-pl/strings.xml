@@ -158,6 +158,7 @@
         <item quantity="other">Gotowe: rozpoznano %1$d z %2$d kanałów, cały przebieg %3$s</item>
     </plurals>
     <string name="info_hint_1">▼ więcej o programie</string>
+    <string name="info_hint_1_zap">▶ więcej o programie · ▲▼ kanały</string>
     <string name="info_hint_2">▼ dźwięk i napisy · ▲ mniej</string>
     <string name="info_hint_3">◀ ▶ wybór · OK – zmień · ▼ dane techniczne · ▲ mniej</string>
     <string name="info_hint_4">▲ mniej · BACK – zamknij</string>
@@ -257,6 +258,9 @@
     <string name="menu_numbering">Numeracja kanałów</string>
     <string name="menu_numbering_value_lcn">Jak w telewizorze (LCN)</string>
     <string name="menu_numbering_value_seq">Po kolei 1, 2, 3…</string>
+    <string name="menu_arrows">Strzałki ▲▼</string>
+    <string name="menu_arrows_value_zap">Zmiana kanałów</string>
+    <string name="menu_arrows_value_info">Informacje o programie</string>
     <string name="menu_value_on">Włączone</string>
     <string name="menu_value_off">Wyłączone</string>
     <string name="menu_record_stop_label">Zatrzymaj nagrywanie</string>
@@ -470,6 +474,7 @@
     <string name="tip_remote_home">Pilota w telefonie możesz dodać do ekranu głównego telefonu – otworzysz go wtedy jak zwykłą aplikację.</string>
     <string name="tip_hbbtv">Na kanałach z usługami HbbTV (np. TVP) czerwony przycisk otwiera aplikację nadawcy.</string>
     <string name="tip_report">Coś nie działa? Menu → Diagnostyka → Wyślij raport do autora. Raport zawiera dziennik zdarzeń, który pomaga znaleźć przyczynę.</string>
+    <string name="tip_arrows">Pilot bez przycisków P+/P−? W Menu → Ustawienia → Strzałki ▲▼ ustawisz, żeby strzałki w górę i w dół zmieniały kanały. Informacje o programie są wtedy pod ▶.</string>
     <!-- Aplikacja na telefonie (PhoneActivity): kanały internetowe z dotykową listą. -->
     <string name="phone_back">Wstecz</string>
     <string name="phone_menu">Menu</string>

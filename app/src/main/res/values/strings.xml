@@ -155,6 +155,7 @@
         <item quantity="other">Done: identified %1$d of %2$d channels, whole setup %3$s</item>
     </plurals>
     <string name="info_hint_1">▼ more about the programme</string>
+    <string name="info_hint_1_zap">▶ more about the programme · ▲▼ channels</string>
     <string name="info_hint_2">▼ audio and subtitles · ▲ less</string>
     <string name="info_hint_3">◀ ▶ select · OK – change · ▼ technical data · ▲ less</string>
     <string name="info_hint_4">▲ less · BACK – close</string>
@@ -252,6 +253,9 @@
     <string name="menu_numbering">Channel numbers</string>
     <string name="menu_numbering_value_lcn">Broadcaster (LCN)</string>
     <string name="menu_numbering_value_seq">In order 1, 2, 3…</string>
+    <string name="menu_arrows">▲▼ arrows</string>
+    <string name="menu_arrows_value_zap">Change channels</string>
+    <string name="menu_arrows_value_info">Programme info</string>
     <string name="menu_value_on">On</string>
     <string name="menu_value_off">Off</string>
     <string name="menu_record_stop_label">Stop recording</string>
@@ -464,6 +468,7 @@
     <string name="tip_remote_home">You can add the phone remote to your phone\'s home screen and open it like an app.</string>
     <string name="tip_hbbtv">On channels with HbbTV services (e.g. TVP) the red button opens the broadcaster\'s app.</string>
     <string name="tip_report">Something not working? Menu → Diagnostics → Send report to the developer. The report includes the event log, which helps find the cause.</string>
+    <string name="tip_arrows">Remote without P+/P− buttons? In Menu → Settings → ▲▼ arrows you can make the up and down arrows change channels. The programme info is then on ▶.</string>
     <!-- Phone app (PhoneActivity): internet channels with a touch list. -->
     <string name="phone_back">Back</string>
     <string name="phone_menu">Menu</string>
